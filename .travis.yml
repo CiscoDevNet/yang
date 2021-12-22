@@ -1,10 +1,30 @@
+sudo: required
+dist: bionic
 language: python
 python:
-  - "2.7"
-install: "pip install pyang requests"
+  - "3.8"
+# before_install:
+  # - sudo apt-get update
+  # this will work from Focal Fossa onwards
+  # - sudo apt-get install -y yang-tools libyang-dev
+install: "pip install pyang==2.4.0 requests"
+notifications:
+  webhooks:
+    urls:
+      - https://yangcatalog.org/api/checkComplete
+      - https://yang.amsl.com/api/checkComplete
+    on_success: always # default: always
+    on_failure: never # default: always
+    on_start: never   # default: never
+    on_cancel: never # default: always
+    on_error: never # default: always
 script:
-  - ./vendor/cisco/check.sh
+  - ./vendor/fujitsu/yang-validate.sh
+  - travis_wait 30 ./vendor/cisco/nx/check.sh
+  - travis_wait 30 ./vendor/cisco/xr/check.sh
+  - travis_wait 30 ./vendor/cisco/xe/check.sh
+  - travis_wait 30 ./vendor/cisco/svo/check.sh
   - ./standard/ietf/check.sh
   - ./standard/bbf/check.sh
   - ./experimental/ieee/check.sh
-
+  - ./standard/ieee/check.sh

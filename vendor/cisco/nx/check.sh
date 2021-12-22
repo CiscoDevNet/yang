@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #
 # Vendor-specific check script. Assumes that pyang is on path and that
 # all standard modules are on its internal module path.
@@ -6,13 +6,23 @@
 # Deviation modules are NOT checked as they require specific imports
 # typically not available locally.
 #
-
+# This script will only be run for the last three releases. When a new
+# release is added, the current first release (left to right) should
+# be removed.
+#
 platform_dir="vendor/cisco/nx"
-to_check="7.0-3-F1-1 7.0-3-I5-1"
-inc_path="../../../../standard/ietf/RFC"
+
+# NOTE: please just have the directories you are checking here
+to_check="10.2-2"
+
+inc_path="."
+pyang_flags="--lax-quote-checks"
+debug="0"
 
 checkDir () {
-    echo Checking yang files in $platform_dir/$1
+    if [ "$debug" -eq "1" ]; then
+	echo Checking yang files in $platform_dir/$1
+    fi
     exit_status=""
     cwd=`pwd`
     cd $1
@@ -20,8 +30,7 @@ checkDir () {
         if test "${f#*"openconfig-"}" != "$f"; then
             continue
         fi
-        echo File $f being checked...
-    	errors=`pyang -p ..:$1:$inc_path $f 2>&1 | grep -v "syntax error in pattern" | grep "error:"`
+    	errors=`YANG_INSTALL="." pyang $pyang_flags $f 2>&1 | grep -v "syntax error in pattern" | grep "error:"`
         if [ ! -z "$errors" ]; then
             echo Errors in $f
             echo "$errors"
@@ -35,13 +44,20 @@ checkDir () {
     fi
 }
 
-echo Checking modules with pyang command:
-printf "\n    pyang -p ..:$1:$inc_path MODULE\n\n"
+if [ "$debug" -eq "1" ]; then
+    printf "\nChecking modules with yanglint, using 'lax quote checks' via perlre filtering\n"
+fi
 
 if [ -e "$platform_dir" ]; then
     cd $platform_dir
 fi
 
+declare -a pids
 for d in $to_check; do
-    checkDir $d
+    (checkDir $d) &
+    pids+=("$!")
+done
+
+for p in $pids; do
+    wait $p || exit 1
 done
