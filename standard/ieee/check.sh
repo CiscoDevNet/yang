@@ -17,12 +17,13 @@ checkDir() {
     local dir="$ieee_dir/$1"
     echo "\nChecking yang files in $dir"
     exit_status=""
-    pyang_flags="--verbose --path $ietf_dir_flag --path $cwd/$ieee_dir/published/802 --path $cwd/$ieee_dir/published/802.1"
+    pyang_flags="--verbose --path $ietf_dir_flag --path $cwd/$ieee_dir/published"
     cd $dir
 
     if [ -f "./check_pyang_extra_flags" ]; then
         check_pyang_extra_flags=$(cat ./check_pyang_extra_flags)
-        pyang_flags="$pyang_flags $check_pyang_extra_flags"
+        #pyang_flags="$pyang_flags $check_pyang_extra_flags"
+        pyang_flags="$check_pyang_extra_flags $pyang_flags"
     fi
     printf "\n"
     for f in *.yang; do
