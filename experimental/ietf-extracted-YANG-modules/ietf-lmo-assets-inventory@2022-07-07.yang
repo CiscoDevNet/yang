@@ -74,7 +74,7 @@ module ietf-lmo-assets-inventory {
       An asset can also be physical or virtual";
   }
   augment /ietf-lmo:lmos/ietf-lmo:lmo/ietf-lmo:inst {
-    when "derived-from-or-self(../ietf-lmo:lmo-class, 'ietf-lmo-asset:asset')";
+    when "derived-from-or-self(../ietf-lmo:lmo-class,'ietf-lmo-asset:asset')";
     description
       "Assets container includes attributes that add the aggregated
        view";
