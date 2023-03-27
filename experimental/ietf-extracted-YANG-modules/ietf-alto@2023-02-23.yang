@@ -1,0 +1,1083 @@
+module ietf-alto {
+  yang-version 1.1;
+  namespace "urn:ietf:params:xml:ns:yang:ietf-alto";
+  prefix alto;
+
+  import ietf-inet-types {
+    prefix inet;
+    reference
+      "RFC 6991: Common YANG Data Types";
+  }
+  import ietf-tcp-server {
+    prefix tcp;
+    reference
+      "RFC DDDD: YANG Groupings for TCP Clients and TCP Servers";
+  }
+  import ietf-tls-server {
+    prefix tls;
+    reference
+      "RFC FFFF: YANG Groupings for TLS Clients and TLS Servers";
+  }
+  import ietf-http-server {
+    prefix http;
+    reference
+      "RFC GGGG: YANG Groupings for HTTP Clients and HTTP Servers";
+  }
+
+  organization
+    "IETF ALTO Working Group";
+  contact
+    "WG Web:   <https://datatracker.ietf.org/wg/alto/about/>
+     WG List:  <alto@ietf.org>";
+  description
+    "This YANG module defines all the configured and operational
+     parameters of the administrated ALTO server instance.
+
+     Copyright (c) 2023 IETF Trust and the persons identified as
+     authors of the code.  All rights reserved.
+
+     Redistribution and use in source and binary forms, with or
+     without modification, is permitted pursuant to, and subject to
+     the license terms contained in, the Revised BSD License set
+     forth in Section 4.c of the IETF Trust's Legal Provisions
+     Relating to IETF Documents
+     (https://trustee.ietf.org/license-info).
+
+     This version of this YANG module is part of RFC XXXX
+     (https://www.rfc-editor.org/info/rfcXXXX); see the RFC itself
+     for full legal notices.";
+
+  revision 2023-02-23 {
+    description
+      "Initial Version.";
+    reference
+      "RFC XXXX: YANG Data Models for the Application-Layer Traffic
+                 Optimization (ALTO) Protocol";
+  }
+
+  // Features
+
+  feature http-listen {
+    description
+      "The 'http-listen' feature is only used for test deployment.
+       This feature shouldn't be used in the production
+       deployment.";
+    reference
+      "Section 8.3.5 of RFC 7285";
+  }
+
+  feature xdom-disc {
+    description
+      "Indicates support of cross-domain server discovery.";
+    reference
+      "RFC 8686: Application-Layer Traffic Optimization (ALTO)
+                 Cross-Domain Server Discovery";
+  }
+
+  feature multi-cost {
+    description
+      "Indicates support of multi-cost extension.";
+    reference
+      "RFC 8189: Multi-Cost Application-Layer Traffic Optimization
+                 (ALTO)";
+  }
+
+  feature incr-update {
+    description
+      "Indicates support of incremental update extension.";
+    reference
+      "RFC 8895: Application-Layer Traffic Optimization (ALTO)
+                 Incremental Updates Using Server-Sent Events (SSE)";
+  }
+
+  feature cost-calendar {
+    description
+      "Indicates support of cost calendar extension.";
+    reference
+      "RFC 8896: Application-Layer Traffic Optimization (ALTO) Cost
+                 Calendar";
+  }
+
+  feature propmap {
+    description
+      "Indicates support of entity property map extension.";
+    reference
+      "RFC 9240: An ALTO Extension: Entity Property Maps";
+  }
+
+  feature cdni {
+    description
+      "Indicates support of CDNi extension.";
+    reference
+      "RFC 9241: Content Delivery Network Interconnection (CDNI)
+                 Request Routing: CDNI Footprint and Capabilities
+                 Advertisement using ALTO";
+  }
+
+  feature path-vector {
+    description
+      "Indicates support of path vector extension.";
+    reference
+      "RFC 9275: An Extension for Application-Layer Traffic
+                 Optimization (ALTO): Path Vector";
+  }
+
+  feature performance-metrics {
+    description
+      "Indicates support of performance metrics extension.";
+    reference
+      "RFC YYYY: ALTO Performance Cost Metrics";
+  }
+
+  // Base identities
+
+  identity resource-type {
+    description
+      "Base identity for type of information resource.";
+    reference
+      "Section 8.1 of RFC 7285";
+  }
+
+  identity source-type {
+    description
+      "Base identity for type of data source. A data source indicates
+      the origin from which the ALTO information resources is derived.";
+  }
+
+  identity cost-metric {
+    description
+      "The cost metric indicates what the cost represents.";
+    reference
+      "Section 6.1.1 of RFC 7285";
+  }
+
+  identity cost-mode {
+    description
+      "The cost mode indicates how costs should be interpreted.
+       Specifically, the cost mode attribute indicates whether
+       indicated costs should be interpreted as numerical
+       values or ordinal rankings.";
+    reference
+      "Section 6.1.2 of RFC 7285";
+  }
+
+  identity cost-source {
+    description
+      "Theh cost source indicates the high-level type of the
+       data source.";
+    reference
+      "Section 3.1 of RFC YYYY";
+  }
+
+  // Identities for ALTO information resources
+
+  identity ird {
+    base resource-type;
+    description
+      "Identity for information resource directory.";
+  }
+
+  identity network-map {
+    base resource-type;
+    description
+      "Identity for network map.";
+    reference
+      "Section 5 of RFC 7285";
+  }
+
+  identity cost-map {
+    base resource-type;
+    description
+      "Identity for cost map.";
+    reference
+      "Section 6 of RFC 7285";
+  }
+
+  identity endpoint-cost {
+    base resource-type;
+    description
+      "Identity for endpoint cost service.";
+    reference
+      "Section 11.5.1 of RFC 7285";
+  }
+
+  identity endpoint-prop {
+    base resource-type;
+    description
+      "Identity for endpoint property service.";
+  }
+
+  identity property-map {
+    base resource-type;
+    description
+      "Identity for property map.";
+  }
+
+  identity cdni {
+    base resource-type;
+    description
+      "Identity for Content Delivery Network Interconnection (CDNI)
+       advertisement service.";
+  }
+
+  identity update {
+    base resource-type;
+    description
+      "Identity for update stream service.";
+  }
+
+  // Identities for cost mode
+
+  identity numerical {
+    base cost-mode;
+    description
+      "This mode indicates that it is safe to perform numerical
+       operations";
+  }
+
+  identity ordinal {
+    base cost-mode;
+    description
+      "This mode indicates that the cost values in a cost map
+       represent ranking";
+  }
+
+  identity array {
+    if-feature "path-vector";
+    base cost-mode;
+    description
+      "This mode indicates that every cost value in the response body
+       of a (Filtered) Cost Map or an Endpoint Cost Service is
+       interpreted as a JSON array.";
+  }
+
+  // Identities for cost metrics
+
+  identity routingcost {
+    base cost-metric;
+    description
+      "This metric conveys a generic measure for the cost of routing
+       traffic from a source to a destination.";
+  }
+
+  identity ane-path {
+    if-feature "path-vector";
+    base cost-metric;
+    description
+      "This metric indicates that the value of such a cost type
+       conveys an array of Abstract Network Element (ANE) names,
+       where each ANE name uniquely represents an ANE traversed by
+       traffic from a source to a destination.";
+  }
+
+  identity delay-ow {
+    if-feature "performance-metrics";
+    base cost-metric;
+    description
+      "Section 4.1 of RFC YYYY";
+  }
+
+  identity delay-rt {
+    if-feature "performance-metrics";
+    base cost-metric;
+    description
+      "Section 4.2 of RFC YYYY";
+  }
+
+  identity delay-variation {
+    if-feature "performance-metrics";
+    base cost-metric;
+    description
+      "Section 4.3 of RFC YYYY";
+  }
+
+  identity lossrate {
+    if-feature "performance-metrics";
+    base cost-metric;
+    description
+      "Section 4.4 of RFC YYYY";
+  }
+
+  identity hopcount {
+    if-feature "performance-metrics";
+    base cost-metric;
+    description
+      "Section 4.5 of RFC YYYY";
+  }
+
+  identity tput {
+    if-feature "performance-metrics";
+    base cost-metric;
+    description
+      "Section 5.1 of RFC YYYY";
+  }
+
+  identity bw-residual {
+    if-feature "performance-metrics";
+    base cost-metric;
+    description
+      "Section 5.2 of RFC YYYY";
+  }
+
+  identity bw-available {
+    if-feature "performance-metrics";
+    base cost-metric;
+    description
+      "Section 5.3 of RFC YYYY";
+  }
+
+  // Identities for cost sources
+
+  identity nominal {
+    if-feature "performance-metrics";
+    base cost-source;
+    description
+      "The 'nominal' category indicates that the metric value is
+       statically configured by the underlying devices.";
+    reference
+      "Section 3.1 of RFC YYYY";
+  }
+
+  identity sla {
+    if-feature "performance-metrics";
+    base cost-source;
+    description
+      "The 'sla' category indicates that the metric value is derived
+       from some commitment which this document refers to as
+       service-level agreement (SLA).";
+    reference
+      "Section 3.1 of RFC YYYY";
+  }
+
+  identity estimation {
+    if-feature "performance-metrics";
+    base cost-source;
+    description
+      "The 'estimation' category indicates that the metric value is
+       computed through an estimation process.";
+    reference
+      "Section 3.1 of RFC YYYY";
+  }
+
+  typedef resource-id {
+    type string {
+      length "1..64";
+      pattern '[0-9a-zA-Z\-:@_]*';
+    }
+    description
+      "Format of Resource ID";
+    reference
+      "Section 9.1.1 of RFC 7285";
+  }
+
+  typedef role-name {
+    type string;
+    description
+      "Name of a role for role-based access control.";
+  }
+
+  // Groupings
+
+  grouping filter-costmap-cap {
+    description
+      "This grouping defines a data model for
+       FilteredCostMapCapabilities.";
+    reference
+      "Section 11.3.2.4 of RFC 7285";
+    leaf-list cost-type-names {
+      type string;
+      min-elements 1;
+      description
+        "Supported cost types.";
+    }
+    leaf cost-constraints {
+      type boolean;
+      default false;
+      description
+        "If set to true, then the ALTO server allows cost
+         constraints to be included in requests to the
+         corresponding URI.";
+    }
+    leaf max-cost-types {
+      if-feature "multi-cost";
+      type uint32;
+      default "0";
+      description
+        "If present with value N greater than 0, this resource
+         understands the multi-cost extensions and can return a
+         multi-cost map with any combination of N or
+         fewer cost types in the 'cost-type-names' list.";
+    }
+    leaf-list testable-cost-type-names {
+      if-feature "multi-cost";
+      type string;
+      description
+        "If present, the resource allows constraint tests, but only
+         on the cost type names in this array.";
+    }
+    container calendar-attributes {
+      if-feature "cost-calendar";
+      description
+        "Configuration for CalendarAttributes.";
+      reference
+        "Section 4.1 of RFC 8896";
+      leaf-list cost-type-names {
+        type string;
+        min-elements 1;
+        description
+          "An array of one or more elements indicating the cost type
+           names in the IRD entry to which the values of
+           'time-interval-size' and 'number-of-intervals' apply.";
+      }
+      leaf time-interval-size {
+        type decimal64 {
+          fraction-digits 4;
+        }
+        units "seconds";
+        mandatory true;
+        description
+          "The duration of an ALTO Calendar time interval.";
+      }
+      leaf number-of-intervals {
+        type uint32 {
+          range "1..max";
+        }
+        mandatory true;
+        description
+          "A strictly positive integer (greater or equal to 1) that
+           indicates the number of values of the Cost Calendar
+           array.";
+      }
+    }
+  }
+
+  grouping endpoint-cost-cap {
+    description
+      "This grouping defines EndpointCostCapabilities as the same as
+       FilteredCostMapCapabilities defined by the grouping
+       filter-costmap-cap.";
+    reference
+      "Section 11.5.1.4 of RFC 7285";
+    uses filter-costmap-cap;
+  }
+
+  grouping algorithm {
+    description
+      "This grouping defines the base data model for information
+       resource creation algorithm.";
+    choice algorithm {
+      mandatory true;
+      description
+        "Information resource creation algorithm to be augmented.";
+    }
+  }
+
+  grouping alto-server-grouping {
+    description
+      "A reuseable grouping for configuring an ALTO server without
+       any consideration for how underlying transport sessions are
+       established.";
+    leaf base-uri {
+      type inet:uri;
+      description
+        "The base URI for the ALTO server.";
+    }
+  }
+
+  grouping alto-server-listen-stack-grouping {
+    description
+      "A reuseable grouping for configuring an ALTO server
+       'listen' protocol stack for a single connection.";
+    choice transport {
+      mandatory true;
+      description
+        "Selects between available transports.";
+      case http {
+        if-feature "http-listen";
+        container http {
+          description
+            "Configures ALTO server stack assuming that
+             TLS-termination is handled externally.";
+          container tcp-server-parameters {
+            description
+              "A wrapper around the TCP server parameters
+               to avoid name collisions.";
+            uses tcp:tcp-server-grouping {
+              refine "local-port" {
+                default "80";
+                description
+                  "The RESTCONF server will listen on the IANA-
+                   assigned well-known port value for 'http' (80)
+                   if no value is specified.";
+              }
+            }
+          }
+          container http-server-parameters {
+            description
+              "A wrapper around the HTTP server parameters
+               to avoid name collisions.";
+            uses http:http-server-grouping;
+          }
+          container alto-server-parameters {
+            description
+              "A wrapper around the ALTO server parameters
+               to avoid name collisiions.";
+            uses alto-server-grouping;
+          }
+        }
+      }
+      case https {
+        container https {
+          description
+            "Configures ALTO server stack assuming that
+             TLS-termination is handled internally.";
+          container tcp-server-parameters {
+            description
+              "A wrapper around the TCP server parameters
+               to avoid name collisions.";
+            uses tcp:tcp-server-grouping {
+              refine "local-port" {
+                default "443";
+                description
+                  "The ALTO server will listen on the IANA-
+                   assigned well-known port value for 'https'
+                   (443) if no value is specified.";
+              }
+            }
+          }
+          container tls-server-parameters {
+            description
+              "A wrapper around the TLS server parameters
+               to avoid name collisions.";
+            uses tls:tls-server-grouping;
+          }
+          container http-server-parameters {
+            description
+              "A wrapper around the HTTP server parameters
+               to avoid name collisions.";
+            uses http:http-server-grouping;
+          }
+          container alto-server-parameters {
+            description
+              "A wrapper around the ALTO server parameters
+               to avoid name collisions.";
+            uses alto-server-grouping;
+          }
+        }
+      }
+    }
+  }
+
+  grouping alto-server-discovery-grouping {
+    description
+      "Grouping for the configuration of how to set up server
+       discovery for clients or other ALTO servers to discovery the
+       URI of this ALTO server.";
+    choice server-discovery-manner {
+      description
+        "Selects among available server discovery manners.";
+      case reverse-dns {
+        if-feature "xdom-disc";
+        description
+          "Configure DNS NAPTR records for cross-domain ALTO server
+           discovery using reverse DNS lookup.";
+        reference
+          "RFC 8686: Application-Layer Traffic Optimization (ALTO)
+                     Cross-Domain Server Discovery.";
+        container rdns-naptr-records {
+          description
+            "Configuration parameters for DNS NAPTR records.";
+          leaf-list static-prefix {
+            type inet:ip-prefix;
+            description
+              "Specifies a list of static IP prefixes.";
+          }
+          leaf-list dynamic-prefix-source {
+            type leafref {
+              path "/alto:alto/alto:alto-server/alto:data-source"
+                 + "/alto:source-id";
+            }
+            description
+              "Dynamic IP prefixes collected from data sources.";
+          }
+        }
+      }
+    }
+  }
+
+  grouping alto-server-discovery-client-grouping {
+    description
+      "Grouping for configuration of how a client can discover another
+       ALTO server.";
+    choice server-discovery-client-manner {
+      description
+        "Selects among available server discovery manners.";
+      case reverse-dns {
+        if-feature "xdom-disc";
+        description
+          "Use reverse DNS lookup to discover an ALTO server.";
+        reference
+          "RFC 8686: Application-Layer Traffic Optimization (ALTO)
+                     Cross-Domain Server Discovery.";
+        container rdns-params {
+          description
+            "Configuration for reverse DNS lookups.";
+          leaf-list dns-server {
+            type inet:host;
+            description
+              "DNS server list for reverse DNS lookup.";
+          }
+        }
+      }
+    }
+  }
+
+  grouping alto-logging-system-grouping {
+    description
+      "Grouping for configuration of logging system used by the ALTO
+       server.";
+    choice logging-system {
+      description
+        "Selects among available logging systems.";
+      case syslog {
+        description
+          "Specifies syslog as the logging system.";
+        container syslog-params {
+          description
+            "Configuration parameters for syslog.";
+          leaf config-file {
+            type inet:uri {
+              pattern 'file:.*';
+            }
+            default "file:/etc/syslog.conf";
+            description
+              "The file location of the syslog configuration.";
+          }
+        }
+      }
+    }
+  }
+
+  // Top-level container
+
+  container alto {
+    presence "The ALTO service is enabled";
+    description
+      "Indicates a set of parameters for both ALTO clients and servers.";
+    list alto-client {
+      key "client-id";
+      description
+        "The ALTO client configuration.";
+      leaf client-id {
+        type string;
+        description
+          "A unique identifier of a client that can be referenced by a
+           data source or a resource creation algorithm to communicate
+           with other ALTO servers.";
+      }
+      container server-discovery-client {
+        description
+          "Configuration of how to discover an ALTO server.";
+        uses alto-server-discovery-client-grouping;
+      }
+    }
+    container alto-server {
+      description
+        "The ALTO server instance configuration.";
+      container listen {
+        description
+          "Configure the ALTO server to listen for ALTO clients.";
+        uses alto-server-listen-stack-grouping;
+      }
+      container server-discovery {
+        description
+          "Configure how the ALTO server to be discovered by others.";
+        uses alto-server-discovery-grouping;
+      }
+      container logging-system {
+        description
+          "Configure logging system to capture log messages generated
+           by the ALTO server.";
+        uses alto-logging-system-grouping;
+      }
+      list cost-type {
+        key "cost-type-name";
+        description
+          "Mapping between name and referenced cost type.";
+        leaf cost-type-name {
+          type string;
+          description
+            "The name to reference a cost type.";
+        }
+        leaf cost-mode {
+          type identityref {
+            base cost-mode;
+          }
+          mandatory true;
+          description
+            "The referenced cost mode.";
+        }
+        leaf cost-metric {
+          type identityref {
+            base cost-metric;
+          }
+          mandatory true;
+          description
+            "The referenced cost metric.";
+        }
+        leaf description {
+          type string;
+          description
+            "A human-readable description fo the 'cost-mode' and
+             'cost-metric'.";
+        }
+        container cost-context {
+          if-feature "performance-metrics";
+          description
+            "Context of how the metric is obtained.";
+          leaf cost-source {
+            type identityref {
+              base cost-source;
+            }
+            mandatory true;
+            description
+              "The referenced cost source.";
+          }
+          container parameters {
+            description
+              "Additional computation parameters for the cost
+               source.";
+            choice parameters {
+              description
+                "Cases of parameters to be augmented.";
+            }
+          }
+        }
+      }
+      list meta {
+        key "meta-key";
+        description
+          "Mapping of custom meta information";
+        reference
+          "Section 8.4.1 of RFC 7285.";
+        leaf meta-key {
+          type string;
+          description
+            "Custom meta key";
+        }
+        leaf meta-value {
+          type string;
+          mandatory true;
+          description
+            "Custom meta value";
+        }
+      }
+      list auth-client {
+        key "client-id";
+        description
+          "List of authenticated ALTO clients.";
+        leaf client-id {
+          type string;
+          description
+            "Identifier to reference an ALTO client.";
+        }
+        choice authentication {
+          description
+            "Choice of authentication methods to identify this
+             ALTO client.";
+          case http {
+            description
+              "The client is authenticated by the HTTP server.";
+            container http-auth-client {
+              if-feature "http-listen";
+              if-feature "http:client-auth-supported";
+              if-feature "http:local-users-supported";
+              description
+                "Parameters of the authenticated HTTP client.";
+              leaf user-id {
+                type leafref {
+                  path "/alto:alto/alto:alto-server/alto:listen"
+                     + "/alto:http/alto:http-server-parameters"
+                     + "/alto:client-authentication/alto:users"
+                     + "/alto:user/alto:user-id";
+                }
+                mandatory true;
+                description
+                  "Reference of the user-id for the authenticated
+                   client.";
+              }
+            }
+          }
+          case https {
+            description
+              "The client is authenticated by the HTTP server.";
+            container https-auth-client {
+              if-feature "http:client-auth-supported";
+              if-feature "http:local-users-supported";
+              description
+                "Parameters of the authenticated HTTPS client.";
+              leaf user-id {
+                type leafref {
+                  path "/alto:alto/alto:alto-server/alto:listen"
+                     + "/alto:https/alto:http-server-parameters"
+                     + "/alto:client-authentication/alto:users"
+                     + "/alto:user/alto:user-id";
+                }
+                mandatory true;
+                description
+                  "Reference of the user-id for the authenticated
+                   client.";
+              }
+            }
+          }
+        }
+      }
+      list role {
+        key "role-name";
+        description
+          "List of roles for access control.";
+        leaf role-name {
+          type role-name;
+          description
+            "Name of a role for access control.";
+        }
+        leaf-list client {
+          type leafref {
+            path "/alto:alto/alto:alto-server/alto:auth-client"
+               + "/alto:client-id";
+          }
+          description
+            "List of authenticated ALTO clients assigned to the role.";
+        }
+      }
+      list data-source {
+        key "source-id";
+        description
+          "List of subscribed data sources.";
+        leaf source-id {
+          type string;
+          description
+            "Data source id that can be referenced by information
+             resource creation algorithms.";
+        }
+        leaf source-type {
+          type identityref {
+            base source-type;
+          }
+          mandatory true;
+          description
+            "Identify the type of the data source.";
+        }
+        choice update-policy {
+          mandatory true;
+          description
+            "Policy to get updates from data sources.";
+          case reactive {
+            description
+              "Configuration for the data source listener to
+               reactively subscribe data and wait for updates
+               published by the data source.";
+            choice publish-mode {
+              description
+                "Configuration for when the data source publish an
+                 update.";
+              case on-change {
+                description
+                  "The data source is requested to publish an update
+                   once the data has a change.";
+                leaf on-change {
+                  type empty;
+                  mandatory true;
+                  description
+                    "Indicate an on-change subscription.";
+                }
+              }
+              case periodic {
+                description
+                  "The data source is requested to periodically
+                   publish an update.";
+                leaf feed-interval {
+                  type uint32;
+                  mandatory true;
+                  description
+                    "Duration of time that should occur between
+                     periodic push updates, in units of seconds.";
+                }
+              }
+            }
+          }
+          case proactive {
+            description
+              "Configuration for the data source listener to
+               proactively pull data from the data source.";
+            leaf poll-interval {
+              type uint32;
+              mandatory true;
+              description
+                "Polling interval in seconds for proactive mode.";
+            }
+          }
+        }
+        choice source-params {
+          description
+            "Data source specific configuration.";
+        }
+      }
+      list resource {
+        key "resource-id";
+        description
+          "ALTO information resources to be defined";
+        leaf resource-id {
+          type resource-id;
+          description
+            "resource-id to be defined.";
+        }
+        leaf resource-type {
+          type identityref {
+            base resource-type;
+          }
+          mandatory true;
+          description
+            "identityref to be defined.";
+        }
+        leaf description {
+          type string;
+          description
+            "The optional description for this information resource.";
+        }
+        leaf-list accepted-role {
+          type leafref {
+            path "/alto:alto/alto:alto-server/alto:role"
+               + "/alto:role-name";
+          }
+          description
+            "Roles allowed to access this information resource.";
+        }
+        leaf-list dependency {
+          type leafref {
+            path "/alto:alto/alto:alto-server/alto:resource"
+               + "/alto:resource-id";
+          }
+          description
+            "A list of dependent information resources.";
+        }
+        choice resource-params {
+          description
+            "Resource-specific configuration.";
+          case ird {
+            when 'derived-from-or-self(resource-type, "alto:ird")';
+            container alto-ird-params {
+              description
+                "IRD-specific configuration.";
+              leaf delegation {
+                type inet:uri;
+                mandatory true;
+                description
+                  "Upstream IRD to be delegated.";
+              }
+            }
+          }
+          case networkmap {
+            when 'derived-from-or-self(resource-type,'
+               + '"alto:network-map")';
+            container alto-networkmap-params {
+              description
+                "(Filtered) Network Map specific configuration.";
+              reference
+                "Section 11.2.1 and Section 11.3.1 of RFC 7285.";
+              leaf is-default {
+                type boolean;
+                description
+                  "Set whether this is the default network map.";
+              }
+              leaf filtered {
+                type boolean;
+                default false;
+                description
+                  "Configure whether filtered network map is
+                   supported.";
+              }
+              uses algorithm;
+            }
+          }
+          case costmap {
+            when 'derived-from-or-self(resource-type,'
+               + '"alto:cost-map")';
+            container alto-costmap-params {
+              description
+                "(Filtered) Cost Map specific configuration.";
+              reference
+                "Sections 11.2.2 and 11.3.2 of RFC 7285.";
+              leaf filtered {
+                type boolean;
+                description
+                  "Configure whether filtered cost map is supported.";
+              }
+              uses filter-costmap-cap;
+              uses algorithm;
+            }
+          }
+          case endpointcost {
+            when 'derived-from-or-self(resource-type,'
+               + '"alto:endpoint-cost")';
+            container alto-endpointcost-params {
+              description
+                "Endpoint Cost Service specific configuration.";
+              reference
+                "Section 11.5 of RFC 7285";
+              uses endpoint-cost-cap;
+              uses algorithm;
+            }
+          }
+          case endpointprop {
+            when 'derived-from-or-self(resource-type,'
+               + '"alto:endpoint-prop")';
+            container alto-endpointprop-params {
+              description
+                "Endpoint Cost Service specific configuration.";
+              reference
+                "Section 11.5 of RFC 7285";
+              leaf-list prop-types {
+                type string;
+                min-elements 1;
+                description
+                  "Supported endpoint properties.";
+              }
+              uses algorithm;
+            }
+          }
+          case propmap {
+            when 'derived-from-or-self(resource-type,'
+               + '"alto:property-map")';
+            if-feature "propmap";
+            container alto-propmap-params {
+              description
+                "(Filtered) Entity Property Map specific
+                 configuration.";
+              uses algorithm;
+            }
+          }
+          case cdni {
+            when 'derived-from-or-self(resource-type, "alto:cdni")';
+            if-feature "cdni";
+            container alto-cdni-params {
+              description
+                "CDNi specific configuration.";
+              uses algorithm;
+            }
+          }
+          case update {
+            when 'derived-from-or-self(resource-type,'
+               + '"alto:update")';
+            if-feature "incr-update";
+            container alto-update-params {
+              description
+                "Incremental Updates specific configuration.";
+              uses algorithm;
+            }
+          }
+        }
+      }
+    }
+  }
+}
